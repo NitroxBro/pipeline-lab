@@ -120,7 +120,8 @@ jobs:
       - name: Check health endpoint
         run: |
           curl --fail --show-error --silent \
-            --retry 5 --retry-delay 2 --retry-connrefused \
+            --retry 5 --retry-delay 2 --retry-all-errors \
+            --connect-timeout 5 --max-time 10 \
             http://localhost:8000/health
 
       - name: Check application version
@@ -137,6 +138,12 @@ jobs:
           echo "$RESPONSE"
 
           echo "$RESPONSE" | grep -F "$EXPECTED_VERSION"
+
+     - name: Show container logs on failure
+        if: failure()
+        run: |
+          docker ps -a
+          docker logs smoke-app
 
       - name: Cleanup container
         if: always()
