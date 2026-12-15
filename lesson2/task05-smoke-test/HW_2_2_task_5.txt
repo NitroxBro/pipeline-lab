@@ -1,0 +1,53 @@
+Фрагмент джобы smoke:
+  smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull image
+        run: |
+          docker pull ghcr.io/nitroxbro/pipeline-lab:sha-${GITHUB_SHA}
+
+      - name: Run container
+        run: |
+          docker run -d --name smoke-app -p 8000:8000 \
+            ghcr.io/nitroxbro/pipeline-lab:sha-${GITHUB_SHA}
+
+      - name: Check health endpoint
+        run: |
+          curl --fail --show-error --silent \
+            --retry 5 --retry-delay 2 --retry-all-errors \
+            --connect-timeout 5 --max-time 10 \
+            http://localhost:8000/health
+
+      - name: Check application version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            EXPECTED_VERSION="${GITHUB_REF_NAME#v}"
+          else
+            EXPECTED_VERSION="$GITHUB_SHA"
+          fi
+
+          echo "Expected version: $EXPECTED_VERSION"
+
+          RESPONSE=$(curl -fsS http://localhost:8000)
+          echo "$RESPONSE"
+
+          echo "$RESPONSE" | grep -F "$EXPECTED_VERSION"
+
+      - name: Show container logs on failure
+        if: failure()
+        run: |
+          docker ps -a
+          docker logs smoke-app
+
+      - name: Cleanup container
+        if: always()
+        run: docker rm -f smoke-app
