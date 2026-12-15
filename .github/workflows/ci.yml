@@ -96,6 +96,7 @@ jobs:
               docker push "$tag"
             fi
           done <<< "$IMAGE_TAGS"
+
   smoke:
     needs: docker
     runs-on: ubuntu-latest
