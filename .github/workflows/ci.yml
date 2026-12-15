@@ -140,7 +140,7 @@ jobs:
 
           echo "$RESPONSE" | grep -F "$EXPECTED_VERSION"
 
-     - name: Show container logs on failure
+      - name: Show container logs on failure
         if: failure()
         run: |
           docker ps -a
