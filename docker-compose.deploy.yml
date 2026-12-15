@@ -1,8 +1,7 @@
-# Деплой приложения: образ приезжает НЕ из GHCR напрямую,
-# а через Artifactory (виртуальный docker-репозиторий).
+# Деплой использует релиз репозиторий Artfactory
 services:
   app:
-    image: localhost:8081/docker/nitroxbro/pipeline-lab:latest
+    image: localhost:8081/docker-release-local/pipeline-lab:0.2.0
     container_name: demo-app
     ports:
       - "8080:8000"
